@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resume Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --card-hover: #16161f;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,58,237,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    padding: 48px 0 16px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 64px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+  }
+
+  .logo-text {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .logo-text span {
+    color: var(--accent2);
+  }
+
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  /* Hero */
+  .hero {
+    margin-bottom: 72px;
+  }
+
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hero-tag::before {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: var(--accent2);
+  }
+
+  h1 {
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 20px;
+  }
+
+  h1 em {
+    font-style: normal;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--accent);
+  }
+
+  .hero-sub {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 480px;
+    line-height: 1.6;
+    font-weight: 400;
+  }
+
+  /* Jobs grid */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .jobs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+    margin-bottom: 80px;
+  }
+
+  .job-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transition: border-color .2s, background .2s, transform .2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .job-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .3s ease;
+  }
+
+  .job-card:hover {
+    border-color: var(--accent);
+    background: var(--card-hover);
+    transform: translateY(-2px);
+  }
+
+  .job-card:hover::before {
+    transform: scaleX(1);
+  }
+
+  .job-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .job-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .job-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .job-team {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    margin-top: 4px;
+  }
+
+  .job-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.55;
+    font-weight: 400;
+    flex: 1;
+  }
+
+  .job-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(124,58,237,.12);
+    color: #a78bfa;
+    border: 1px solid rgba(124,58,237,.2);
+    letter-spacing: 0.04em;
+  }
+
+  .chip.cyan {
+    background: rgba(6,182,212,.1);
+    color: #67e8f9;
+    border-color: rgba(6,182,212,.2);
+  }
+
+  .job-arrow {
+    font-size: 18px;
+    color: var(--muted);
+    transition: color .2s, transform .2s;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .job-card:hover .job-arrow {
+    color: var(--accent2);
+    transform: translate(3px, -3px);
+  }
+
+  /* Loading state */
+  .loading {
+    text-align: center;
+    padding: 80px 0;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+  }
+
+  .loading::after {
+    content: '...';
+    animation: dots 1.2s infinite;
+  }
+
+  @keyframes dots {
+    0%, 20% { content: '.'; }
+    40% { content: '..'; }
+    60%, 100% { content: '...'; }
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Fade in */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .job-card {
+    animation: fadeUp .4s ease both;
+  }
+
+  .job-card:nth-child(1) { animation-delay: .05s; }
+  .job-card:nth-child(2) { animation-delay: .10s; }
+  .job-card:nth-child(3) { animation-delay: .15s; }
+  .job-card:nth-child(4) { animation-delay: .20s; }
+  .job-card:nth-child(5) { animation-delay: .25s; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <div class="logo-text">Resume<span>Analyzer</span></div>
+    </div>
+    <div class="badge">NLP · AI Engineering Project</div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-tag">Автоматический анализ резюме</div>
+    <h1>Найди своё<br>место в <em>IT</em></h1>
+    <p class="hero-sub">
+      Загрузи PDF резюме — система извлечёт навыки,
+      оценит соответствие вакансии и даст конкретные рекомендации.
+    </p>
+  </section>
+
+  <div class="section-label">Открытые позиции</div>
+
+  <div class="jobs-grid" id="jobs-grid">
+    <div class="loading">Загружаем вакансии</div>
+  </div>
+
+  <footer>
+    <span>Resume Analyzer · AI Engineering Course 2026</span>
+    <span>spaCy · FastAPI · TF-IDF</span>
+  </footer>
+</div>
+
+<script>
+const ICONS = {
+  'ai-engineer':   { icon: '🤖', color: 'rgba(124,58,237,.15)' },
+  'backend':       { icon: '⚙️',  color: 'rgba(6,182,212,.12)' },
+  'frontend':      { icon: '🎨', color: 'rgba(251,191,36,.1)'  },
+  'data-engineer': { icon: '📊', color: 'rgba(34,197,94,.1)'   },
+  'devops':        { icon: '🚀', color: 'rgba(239,68,68,.1)'   },
+};
+
+async function loadJobs() {
+  const grid = document.getElementById('jobs-grid');
+  try {
+    const res  = await fetch('/api/jobs');
+    const jobs = await res.json();
+    grid.innerHTML = jobs.map(j => {
+      const meta = ICONS[j.id] || { icon: '💼', color: 'rgba(255,255,255,.05)' };
+      return `
+        <a class="job-card" href="/job/${j.id}">
+          <div class="job-card-header">
+            <div style="flex:1">
+              <div class="job-title">${j.title}</div>
+              <div class="job-team">${j.team}</div>
+            </div>
+            <div class="job-icon" style="background:${meta.color}">${meta.icon}</div>
+          </div>
+          <p class="job-desc">${j.description.slice(0, 110)}…</p>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="job-meta">
+              <span class="chip">${j.level}</span>
+              <span class="chip cyan">${j.location}</span>
+              <span class="chip">${j.type}</span>
+            </div>
+            <span class="job-arrow">↗</span>
+          </div>
+        </a>`;
+    }).join('');
+  } catch(e) {
+    grid.innerHTML = '<div class="loading">Ошибка загрузки</div>';
+  }
+}
+
+loadJobs();
+</script>
+</body>
+</html>

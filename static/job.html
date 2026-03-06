@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resume Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #eab308;
+    --text: #e2e8f0;
+    --muted: #64748b;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,58,237,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    padding: 28px 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    text-decoration: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    transition: color .2s;
+    padding: 6px 0;
+  }
+
+  .back-btn:hover { color: var(--text); }
+
+  .sep { color: var(--border); }
+
+  .logo-text {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .logo-text span { color: var(--accent2); }
+
+  /* Layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 32px;
+    align-items: start;
+    padding-bottom: 80px;
+  }
+
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  /* Job info */
+  .job-header {
+    margin-bottom: 32px;
+  }
+
+  .job-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .job-tag::before {
+    content: '';
+    display: inline-block;
+    width: 20px;
+    height: 1px;
+    background: var(--accent2);
+  }
+
+  .job-title-big {
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .job-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .chip {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(124,58,237,.12);
+    color: #a78bfa;
+    border: 1px solid rgba(124,58,237,.2);
+    letter-spacing: 0.04em;
+  }
+
+  .chip.cyan {
+    background: rgba(6,182,212,.1);
+    color: #67e8f9;
+    border-color: rgba(6,182,212,.2);
+  }
+
+  .job-description {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.65;
+    margin-bottom: 36px;
+    font-weight: 400;
+  }
+
+  .section-title {
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .list li {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.4;
+    display: flex;
+    gap: 10px;
+    font-weight: 400;
+  }
+
+  .list li::before {
+    content: '—';
+    color: var(--accent2);
+    flex-shrink: 0;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .list.muted li { color: var(--muted); }
+
+  /* Upload panel */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    position: sticky;
+    top: 24px;
+  }
+
+  .panel-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .panel-header-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent2);
+  }
+
+  .panel-body {
+    padding: 24px;
+  }
+
+  /* Drop zone */
+  .dropzone {
+    border: 1.5px dashed var(--border);
+    border-radius: 10px;
+    padding: 36px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    position: relative;
+    margin-bottom: 16px;
+  }
+
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--accent);
+    background: rgba(124,58,237,.05);
+  }
+
+  .dropzone input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .drop-icon { font-size: 32px; margin-bottom: 10px; }
+
+  .drop-label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .drop-sub {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .file-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--accent2);
+    text-align: center;
+    margin-bottom: 16px;
+    min-height: 18px;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: -0.01em;
+    transition: background .2s, transform .1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: #6d28d9;
+    transform: translateY(-1px);
+  }
+
+  .btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+  }
+
+  /* Results */
+  #results { margin-top: 24px; }
+
+  .score-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  .score-value {
+    font-size: 48px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .score-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .score-level {
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 10px;
+  }
+
+  .metrics-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .metric-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .metric-val {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 4px;
+  }
+
+  .metric-lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .skills-section { margin-bottom: 16px; }
+
+  .skills-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+
+  .skills-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.03em;
+  }
+
+  .tag.match {
+    background: rgba(34,197,94,.12);
+    color: #86efac;
+    border: 1px solid rgba(34,197,94,.2);
+  }
+
+  .tag.miss {
+    background: rgba(239,68,68,.1);
+    color: #fca5a5;
+    border: 1px solid rgba(239,68,68,.2);
+  }
+
+  .tag.neutral {
+    background: rgba(100,116,139,.1);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .recs-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .rec-item {
+    display: flex;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    line-height: 1.45;
+    font-weight: 400;
+  }
+
+  .rec-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .rec-skill {
+    font-family: 'DM Mono', monospace;
+    color: #fca5a5;
+    flex-shrink: 0;
+    min-width: 80px;
+  }
+
+  .rec-tip { color: var(--muted); }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+
+  /* Spinner */
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,.2);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Error */
+  .error-msg {
+    background: rgba(239,68,68,.1);
+    border: 1px solid rgba(239,68,68,.2);
+    color: #fca5a5;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    margin-top: 16px;
+    font-weight: 400;
+  }
+
+  /* Fade in */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in { animation: fadeUp .35s ease both; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <a class="back-btn" href="/">← Все вакансии</a>
+    <span class="sep">/</span>
+    <div class="logo-text">Resume<span>Analyzer</span></div>
+  </header>
+
+  <div class="layout">
+    <!-- Left: job info -->
+    <div id="job-info">
+      <div class="job-header">
+        <div class="job-tag" id="job-team">Загрузка...</div>
+        <h1 class="job-title-big" id="job-title">—</h1>
+        <div class="job-chips" id="job-chips"></div>
+        <p class="job-description" id="job-desc"></p>
+      </div>
+
+      <p class="section-title">Обязанности</p>
+      <ul class="list" id="job-resp"></ul>
+
+      <p class="section-title">Требования</p>
+      <ul class="list" id="job-reqs"></ul>
+
+      <p class="section-title">Будет плюсом</p>
+      <ul class="list muted" id="job-nice"></ul>
+    </div>
+
+    <!-- Right: upload + results -->
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-header-dot"></div>
+          Проверить резюме
+        </div>
+        <div class="panel-body">
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="file-input" accept=".pdf">
+            <div class="drop-icon">📄</div>
+            <div class="drop-label">Перетащи PDF или нажми</div>
+            <div class="drop-sub">Только .pdf файлы</div>
+          </div>
+
+          <div class="file-name" id="file-name"></div>
+
+          <button class="btn" id="analyze-btn" disabled>
+            Анализировать
+          </button>
+
+          <div id="results"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const jobId = location.pathname.split('/').pop();
+let selectedFile = null;
+
+// ── Load job info ─────────────────────────────────────────────────────────────
+async function loadJob() {
+  const res = await fetch(`/api/jobs/${jobId}`);
+  const j   = await res.json();
+
+  document.title = j.title + ' · Resume Analyzer';
+  document.getElementById('job-team').textContent  = j.team;
+  document.getElementById('job-title').textContent = j.title;
+  document.getElementById('job-desc').textContent  = j.description;
+
+  document.getElementById('job-chips').innerHTML = `
+    <span class="chip">${j.level}</span>
+    <span class="chip cyan">${j.location}</span>
+    <span class="chip">${j.type}</span>
+  `;
+
+  const makeList = (id, items) => {
+    document.getElementById(id).innerHTML =
+      items.map(i => `<li>${i}</li>`).join('');
+  };
+  makeList('job-resp', j.responsibilities);
+  makeList('job-reqs', j.requirements);
+  makeList('job-nice', j.nice_to_have);
+}
+
+// ── File handling ─────────────────────────────────────────────────────────────
+const fileInput = document.getElementById('file-input');
+const dropzone  = document.getElementById('dropzone');
+const fileLabel = document.getElementById('file-name');
+const btn       = document.getElementById('analyze-btn');
+
+function setFile(file) {
+  if (!file || !file.name.endsWith('.pdf')) {
+    fileLabel.textContent = 'Нужен PDF файл';
+    fileLabel.style.color = 'var(--red)';
+    return;
+  }
+  selectedFile = file;
+  fileLabel.textContent = `📎 ${file.name}`;
+  fileLabel.style.color = 'var(--accent2)';
+  btn.disabled = false;
+}
+
+fileInput.addEventListener('change', e => setFile(e.target.files[0]));
+
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('dragover');
+  setFile(e.dataTransfer.files[0]);
+});
+
+// ── Analyze ───────────────────────────────────────────────────────────────────
+btn.addEventListener('click', async () => {
+  if (!selectedFile) return;
+
+  const results = document.getElementById('results');
+  btn.disabled  = true;
+  btn.innerHTML = '<div class="spinner"></div> Анализируем...';
+  results.innerHTML = '';
+
+  const form = new FormData();
+  form.append('file', selectedFile);
+
+  try {
+    const res  = await fetch(`/api/analyze/${jobId}`, { method: 'POST', body: form });
+    const data = await res.json();
+
+    if (!res.ok) {
+      results.innerHTML = `<div class="error-msg">⚠️ ${data.detail || 'Ошибка анализа'}</div>`;
+      return;
+    }
+
+    renderResults(data);
+  } catch(e) {
+    results.innerHTML = `<div class="error-msg">⚠️ Не удалось подключиться к серверу</div>`;
+  } finally {
+    btn.disabled  = false;
+    btn.innerHTML = 'Анализировать снова';
+  }
+});
+
+// ── Render results ────────────────────────────────────────────────────────────
+function renderResults(d) {
+  const pct        = Math.round(d.final_score * 100);
+  const overlapPct = Math.round(d.skill_overlap * 100);
+  const tfidfPct   = Math.round(d.tfidf_sim * 100);
+  const recs       = d.recommendations;
+
+  const scoreColor =
+    pct >= 65 ? 'var(--green)' :
+    pct >= 40 ? 'var(--yellow)' :
+    'var(--red)';
+
+  const tags = skills => skills.length
+    ? skills.map(s => `<span class="tag match">${s}</span>`).join('')
+    : '<span style="font-size:12px;color:var(--muted)">—</span>';
+
+  const missTags = skills => skills.length
+    ? skills.map(s => `<span class="tag miss">${s}</span>`).join('')
+    : '<span style="font-size:12px;color:var(--green)">Всё отлично ✓</span>';
+
+  const resumeTags = d.resume_skills.slice(0, 18)
+    .map(s => `<span class="tag neutral">${s}</span>`).join('');
+
+  const recItems = recs.tips.map(t => `
+    <div class="rec-item">
+      <span class="rec-skill">${t.skill}</span>
+      <span class="rec-tip">${t.tip}</span>
+    </div>
+  `).join('');
+
+  const adviceItems = recs.resume_advice.map(a => `
+    <div class="rec-item">
+      <span class="rec-tip">— ${a}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('results').innerHTML = `
+    <div class="fade-in">
+      <!-- Score -->
+      <div class="score-block">
+        <div class="score-value" style="color:${scoreColor}">${pct}%</div>
+        <div class="score-label">Итоговая оценка</div>
+        <div class="score-level">${recs.emoji} ${recs.level}</div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="prog-main"
+               style="width:0%;background:${scoreColor}"></div>
+        </div>
+      </div>
+
+      <!-- Sub-metrics -->
+      <div class="metrics-row">
+        <div class="metric-card">
+          <div class="metric-val" style="color:var(--accent2)">${overlapPct}%</div>
+          <div class="metric-lbl">Skill Overlap</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" style="color:#a78bfa">${tfidfPct}%</div>
+          <div class="metric-lbl">TF-IDF Sim.</div>
+        </div>
+      </div>
+
+      <!-- Skills found -->
+      <div class="skills-section">
+        <div class="skills-title">Навыки в резюме (${d.resume_skills.length})</div>
+        <div class="skills-tags">${resumeTags}${d.resume_skills.length > 18 ? `<span class="tag neutral">+${d.resume_skills.length - 18}</span>` : ''}</div>
+      </div>
+
+      <!-- Matched -->
+      <div class="skills-section">
+        <div class="skills-title">✅ Совпадают с вакансией</div>
+        <div class="skills-tags">${tags(d.matched)}</div>
+      </div>
+
+      <!-- Missing -->
+      <div class="skills-section">
+        <div class="skills-title">❌ Отсутствуют</div>
+        <div class="skills-tags">${missTags(d.missing)}</div>
+      </div>
+
+      ${recs.tips.length ? `
+      <!-- Learning tips -->
+      <div class="skills-title" style="margin-bottom:10px">🎯 Что изучить</div>
+      <div class="recs-block">${recItems}</div>
+      ` : ''}
+
+      <!-- Resume advice -->
+      <div class="skills-title" style="margin-bottom:10px">📝 Советы по резюме</div>
+      <div class="recs-block">${adviceItems}</div>
+    </div>
+  `;
+
+  // Animate progress bar
+  setTimeout(() => {
+    document.getElementById('prog-main').style.width = pct + '%';
+  }, 100);
+}
+
+loadJob();
+</script>
+</body>
+</html>
